@@ -84,6 +84,55 @@ process_display_values <- function(pars, display_values, call = rlang::caller_en
   return(param_display_values)
 }
 
+#' Get the display names for all parameters, allowing manually overwriting defaults
+#'
+#' @inheritParams plot_funcresp
+#'
+#' @returns A named character vector mapping parameter names to display names.
+#' @noRd
+process_display_names <- function(pars, display_names = NULL, call = rlang::caller_env()) {
+  param_display_names <- lapply(pars$params, get_display_name)
+  for (name in names(pars$params)) {
+    if (is.null(param_display_names[[name]])) {
+      param_display_names[[name]] <- name
+    }
+  }
+
+  if (!missing(display_names) && !is.null(display_names) && length(display_names) > 0) {
+    if (length(names(display_names)) == 0 || any(names(display_names) == "")) {
+      cli::cli_abort(c(
+        "All elements of {.arg display_names} must be named."
+      ), call = call)
+    } else if (!all(names(display_names) %in% names(pars$params))) {
+      misnamed_display_names <- names(display_names)[!(names(display_names) %in% names(pars$params))]
+      cli::cli_abort(c(
+        "Names of {.arg display_names} must match names of parameters in {.arg pars$params}.",
+        "x" = "{.field {misnamed_display_names}} {?does/do} not appear in {.arg pars$params}."
+      ), call = call)
+    }
+    param_display_names[names(display_names)] <- as.list(display_names)
+  }
+
+  if (length(param_display_names) == 0) {
+    return(character(0))
+  }
+
+  is_valid_name <- vapply(
+    param_display_names,
+    function(x) is.character(x) && length(x) == 1 && !is.na(x),
+    TRUE
+  )
+  if (!all(is_valid_name)) {
+    invalid_display_names <- names(param_display_names)[!is_valid_name]
+    cli::cli_abort(c(
+      "Elements of {.arg display_names} must be character strings of length 1.",
+      "x" = "{.arg display_names} of {.field {invalid_display_names}} {?is/are} not a single string."
+    ), call = call)
+  }
+
+  return(unlist(param_display_names))
+}
+
 #' Generate ggplot friendly data frame for plotting functional responses
 #'
 #' @inheritParams plot_funcresp
