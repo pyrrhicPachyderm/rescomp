@@ -11,7 +11,8 @@ rescomp_param_sine(
   min = 0,
   max = 1,
   offset = 0,
-  display_values = c(min, max)
+  display_values = c(min, max),
+  display_name = NULL
 )
 
 rescomp_param_triangle(
@@ -19,7 +20,8 @@ rescomp_param_triangle(
   min = 0,
   max = 1,
   offset = 0,
-  display_values = c(min, max)
+  display_values = c(min, max),
+  display_name = NULL
 )
 
 rescomp_param_square(
@@ -27,7 +29,8 @@ rescomp_param_square(
   min = 0,
   max = 1,
   offset = 0,
-  display_values = c(min, max)
+  display_values = c(min, max),
+  display_name = NULL
 )
 }
 \arguments{
@@ -40,6 +43,8 @@ rescomp_param_square(
 \item{offset}{The phase shift of the wave. For a sine or triangle wave the time at which its value is equal to the mean and increasing. For a square wave, the time at which it increases to the maximum value.}
 
 \item{display_values}{A numeric vector of values of the parameter to use in \code{plot_funcresp()}.}
+
+\item{display_name}{Optional character string of length 1 giving the display name of the parameter to use in \code{plot_funcresp()}.}
 }
 \value{
 S3 object of class \code{rescomp_param}.

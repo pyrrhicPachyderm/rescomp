@@ -4,7 +4,7 @@
 \alias{plot_funcresp}
 \title{Plot functional responses}
 \usage{
-plot_funcresp(pars, maxx = 1, display_values, madj = FALSE)
+plot_funcresp(pars, maxx = 1, display_values, madj = FALSE, display_names = NULL)
 }
 \arguments{
 \item{pars}{S3 object of class \code{rescomp} detailing model parameters and
@@ -19,6 +19,9 @@ Defaults are automatically inferred for most \code{rescomp_param} objects, but m
 \code{rescomp_param_custom} parameters must have their display values specified here if they were not defined at definition.}
 
 \item{madj}{Logical vector of length 1. Whether to standardise per capita growth rates by mortality.}
+
+\item{display_names}{Optional named character vector or named list, with names matching names of \code{pars$params}.
+Each element gives the display name of the respective parameter in the facet labels.}
 }
 \value{
 A ggplot object.
@@ -63,4 +66,5 @@ pars <- spec_rescomp(
 )
 plot_funcresp(pars)
 plot_funcresp(pars, display_values = list(temperature = c(0.0, 0.25, 0.5, 0.75, 1.0)))
+plot_funcresp(pars, display_names = c(temperature = "Temperature"))
 }

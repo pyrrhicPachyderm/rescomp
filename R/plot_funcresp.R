@@ -9,6 +9,8 @@
 #'    Defaults are automatically inferred for most `rescomp_param` objects, but may be overwritten.
 #'    `rescomp_param_custom` parameters must have their display values specified here if they were not defined at definition.
 #' @param madj Logical vector of length 1. Whether to standardise per capita growth rates by mortality.
+#' @param display_names Optional named character vector or named list, with names matching names of `pars$params`.
+#'    Each element gives the display name of the respective parameter in the facet labels.
 #'
 #' @import ggplot2
 #' @importFrom rlang .data
@@ -53,12 +55,14 @@
 #' )
 #' plot_funcresp(pars)
 #' plot_funcresp(pars, display_values = list(temperature = c(0.0, 0.25, 0.5, 0.75, 1.0)))
-plot_funcresp <- function(pars, maxx = 1, display_values, madj = FALSE) {
+#' plot_funcresp(pars, display_names = c(temperature = "Temperature"))
+plot_funcresp <- function(pars, maxx = 1, display_values, madj = FALSE, display_names = NULL) {
   cbbPalette <- c("#E69F00", "#56B4E9", "#009E73", "#F0E442", "#0072B2", "#D55E00", "#CC79A7")
   resSet1 <- c("#E41A1C", "#377EB8", "#4DAF4A", "#984EA3", "#FF7F00", "#FFFF33", "#A65628")
 
   df <- df_funcresp(pars, maxx, display_values, madj)
   mortdf <- df_mort(pars, display_values)
+  param_display_names <- process_display_names(pars, display_names)
 
   df$sp <- get_species_names(df$sp)
   df$res <- get_resource_names(df$res)
@@ -76,7 +80,7 @@ plot_funcresp <- function(pars, maxx = 1, display_values, madj = FALSE) {
 
   p <- ggplot2::ggplot(df, aes(x = .data$x, y = .data$y)) +
     geom_line(aes(col = .data$sp), linewidth = 1, alpha = 0.8) +
-    facet_grid(facet_formula, labeller = label_both) +
+    facet_grid(facet_formula, labeller = make_funcresp_labeller(param_display_names)) +
     theme_bw() +
     theme(
       legend.title = element_blank(),
@@ -98,4 +102,26 @@ plot_funcresp <- function(pars, maxx = 1, display_values, madj = FALSE) {
   }
 
   return(p)
+}
+
+#' Build a facet labeller for `plot_funcresp()`
+#'
+#' Omits the variable prefix for resource facets while keeping parameter names
+#' (substituted with custom display names when provided) for parameter facets.
+#'
+#' @param display_names Named character vector mapping parameter names to display names.
+#'
+#' @returns A ggplot2 labeller function.
+#' @noRd
+make_funcresp_labeller <- function(display_names) {
+  param_labeller <- structure(
+    function(labels, multi_line = TRUE, sep = ": ") {
+      matched <- names(labels) %in% names(display_names)
+      names(labels)[matched] <- unname(display_names[names(labels)[matched]])
+      ggplot2::label_both(labels, multi_line = multi_line, sep = sep)
+    },
+    class = c("function", "labeller")
+  )
+
+  ggplot2::labeller(res = ggplot2::label_value, .default = param_labeller)
 }
